@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int         @id @default(autoincrement())
+  name        String
+  email       String      @unique
+  password    String
+  role        String
+  createdAt   DateTime    @default(now())
+
+  documents   Document[]
+  auditLogs   AuditLog[]
+}
+
+model Document {
+  id          Int         @id @default(autoincrement())
+  title       String
+  content     String
+  status      String      @default("DRAFT")
+  version     Int         @default(1)
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  authorId    Int
+  author      User        @relation(fields: [authorId], references: [id])
+
+  auditLogs   AuditLog[]
+}
+
+model AuditLog {
+  id          Int         @id @default(autoincrement())
+  action      String
+  comment     String?
+  createdAt   DateTime    @default(now())
+
+  documentId  Int
+  document    Document    @relation(fields: [documentId], references: [id])
+
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id])
+}
